@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+
 import allure
 from playwright.sync_api import Page, expect
 
@@ -12,7 +14,7 @@ class LoginPage:
         self._loc_password_inp = self._loc_sign_in_block.locator("input#user_password")
         self._loc_submit_btn = self._loc_sign_in_block.locator("input[type='submit']")
         self._loc_invalid_creds_msg = self.page.get_by_text(
-            "Invalid Email or password.", exact=False
+            "Invalid email or password.", exact=False
         )
 
     @allure.step
@@ -34,4 +36,11 @@ class LoginPage:
     @allure.step
     def is_invalid_message_visible(self) -> LoginPage:
         expect(self._loc_invalid_creds_msg).to_be_visible()
+        return self
+
+    @allure.step
+    def is_blocked_by_browser_validation(self) -> LoginPage:
+        # HTML5 validation (required / type="email") stops the form before it reaches the server
+        expect(self._loc_sign_in_block.locator(":invalid").first).to_be_attached()
+        expect(self.page).to_have_url(re.compile(r"/users/sign_in"))
         return self

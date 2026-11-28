@@ -29,7 +29,11 @@ class LoginPageSelenium:
         )
         self._loc_invalid_creds_msg: tuple[By | str, str] = (
             By.XPATH,
-            "//*[text()[contains(., 'Invalid Email or password.')]]",
+            "//*[text()[contains(., 'Invalid email or password.')]]",
+        )
+        self._loc_invalid_fields: tuple[By | str, str] = (
+            By.CSS_SELECTOR,
+            "form#new_user :invalid",
         )
 
     def open(self, url: str) -> LoginPageSelenium:
@@ -50,4 +54,12 @@ class LoginPageSelenium:
 
     def is_invalid_message_visible(self) -> LoginPageSelenium:
         self.element_actions.wait.for_visible(self._loc_invalid_creds_msg)
+        return self
+
+    def is_blocked_by_browser_validation(self) -> LoginPageSelenium:
+        # HTML5 validation (required / type="email") stops the form before it reaches the server
+        invalid_fields = self.element_actions.wait.find_now(self._loc_invalid_fields)
+        assert invalid_fields, (
+            "Expected browser validation to block the form, but all fields are valid"
+        )
         return self

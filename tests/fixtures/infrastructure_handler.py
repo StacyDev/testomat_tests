@@ -8,12 +8,17 @@ from tests.fixtures.config import Config
 
 DEFAULT_PROJ_CLASSIC = "Classic Project1"
 DEFAULT_PROJ_BDD = "BDD Project1"
-DEFAULT_COMPANY = "Free Projects"
+DEFAULT_COMPANY = "Anastasiia Company"
 
 
 @pytest.fixture(scope="function")
-def remove_test_projects(logged_app: Application):
+def remove_test_projects(logged_app: Application) -> Generator[None, None, None]:
+    # cleanup before AND after the test: the free plan allows only 2 projects,
+    # so leftovers from one test would block project creation in the next one
     app = logged_app
+    delete_multiple_projects(app, DEFAULT_COMPANY, DEFAULT_PROJ_CLASSIC)
+    delete_multiple_projects(app, DEFAULT_COMPANY, DEFAULT_PROJ_BDD)
+    yield
     delete_multiple_projects(app, DEFAULT_COMPANY, DEFAULT_PROJ_CLASSIC)
     delete_multiple_projects(app, DEFAULT_COMPANY, DEFAULT_PROJ_BDD)
 
@@ -47,6 +52,8 @@ def create_multiple_projects(logged_app: Application, remove_test_projects):
 
 def delete_multiple_projects(logged_app: Application, company_name: str, project_name: str):
     app = logged_app
+    # start from the projects list, even if a failed test left the browser on another page
+    app.page.goto("/projects")
     (app.projects_page.is_loaded().open_company_projects(company_name))
     project_items: list[Locator] = app.projects_page.get_projects_list_by_name(project_name)
 
@@ -57,7 +64,6 @@ def delete_multiple_projects(logged_app: Application, company_name: str, project
             app.single_project_page.is_loaded()
             .open_project_settings()
             .trigger_and_confirm_project_delete()
-            .return_to_projects_list()
         )
 
         project_items = app.projects_page.is_loaded().get_projects_list_by_name(project_name)

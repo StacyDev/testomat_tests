@@ -3,7 +3,7 @@ from __future__ import annotations
 from enum import Enum
 
 import allure
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Locator, Page, expect
 
 
 class CreateProjectPage:
@@ -21,23 +21,28 @@ class CreateProjectPage:
         self.page = page
 
         self._loc_form_wrapper = self.page.locator("#content-desktop .new_project")
-        self._loc_bdd_rbtn = self._loc_form_wrapper.locator("#bdd")
-        self._loc_classic_rbtn = self._loc_form_wrapper.locator("#classical")
-        self._loc_title_lbl = self.page.locator("#content-desktop h2")
+        # project type cards: a <label> wrapping the radio input
+        self._loc_bdd_rbtn = self._loc_form_wrapper.locator(
+            "label", has=self.page.locator("#project_lang_gherkin")
+        )
+        self._loc_classic_rbtn = self._loc_form_wrapper.locator(
+            "label", has=self.page.locator("#project_lang_js")
+        )
+        self._loc_title_lbl = self.page.locator("#content-desktop h1")
         self._loc_proj_name_inp = self._loc_form_wrapper.locator("input#project_title")
-        self._loc_create_btn = self._loc_form_wrapper.locator("input[type='submit']")
+        self._loc_create_btn = self._loc_form_wrapper.locator("button#project-create-submit")
         self._loc_how_to_btn = self.page.get_by_text("How to start?")
         self._loc_demo_data_cbox = self.page.locator("#content-desktop #demo-btn")
-        self._loc_demo_data_lbl = self.page.locator("#content-desktop label[for='demo-btn']")
+        self._loc_demo_data_lbl = self.page.locator(
+            "#content-desktop label", has=self.page.locator("#demo-btn")
+        )
 
         self._loc_demo_form = self.page.locator("div#demo-form")
-
-        self._loc_btn_create_demo = self._loc_demo_form.get_by_role("button", name="Create Demo")
 
     @allure.step
     def is_loaded(self) -> CreateProjectPage:  # noqa: F821
         expect(self._loc_form_wrapper).to_be_visible()
-        expect(self._loc_bdd_rbtn).to_contain_text("BDD")
+        expect(self._loc_bdd_rbtn).to_contain_text("Gherkin BDD")
         expect(self._loc_classic_rbtn).to_contain_text("Classical")
         expect(self._loc_create_btn).to_be_visible()
         expect(self._loc_proj_name_inp).to_be_visible()
@@ -45,7 +50,7 @@ class CreateProjectPage:
         expect(self._loc_demo_data_cbox).to_be_visible()
         expect(self._loc_demo_data_lbl).to_be_visible()
         expect(self._loc_title_lbl).to_be_visible()
-        expect(self._loc_title_lbl).to_have_text("New Project")
+        expect(self._loc_title_lbl).to_have_text("New project")
         expect(self._loc_demo_data_cbox).not_to_be_checked(timeout=10000)
         expect(self._loc_demo_form).to_be_hidden()
         return self
@@ -53,22 +58,23 @@ class CreateProjectPage:
     @allure.step
     def check_demo_data(self) -> CreateProjectPage:  # noqa: F821
         expect(self._loc_demo_data_cbox).not_to_be_checked(timeout=10000)
-        self._loc_demo_data_cbox.click()
+        self._loc_demo_data_lbl.click()
         expect(self._loc_demo_form).to_be_visible()
 
+        # templates are shown per project format, so only check they exist in the form
         for option in self.DemoData:
-            expect(self._loc_demo_form.get_by_role("button", name=option.value)).to_be_visible()
+            expect(self._get_demo_option(option)).to_be_attached()
         return self
 
     @allure.step
     def uncheck_demo_data(self) -> CreateProjectPage:  # noqa: F821
         expect(self._loc_demo_data_cbox).to_be_unchecked(timeout=10000)
-        self._loc_demo_data_cbox.click()
+        self._loc_demo_data_lbl.click()
         expect(self._loc_demo_form).to_be_hidden()
-
-        for option in self.DemoData:
-            expect(self._loc_demo_form.get_by_role("button", name=option.value)).to_be_hidden()
         return self
+
+    def _get_demo_option(self, demo_option: DemoData) -> Locator:
+        return self._loc_demo_form.locator("label", has_text=demo_option.value)
 
     @allure.step
     def set_project_type(self, project_type: str) -> CreateProjectPage:  # noqa: F821
@@ -112,5 +118,5 @@ class CreateProjectPage:
     @allure.step
     # noqa: F821
     def pick_demo_data(self, demo_option: DemoData) -> CreateProjectPage:
-        self._loc_demo_form.get_by_role("button", name=demo_option.value).click()
+        self._get_demo_option(demo_option).click()
         return self

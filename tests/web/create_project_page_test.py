@@ -8,7 +8,9 @@ from tests.fixtures.infrastructure_handler import DEFAULT_COMPANY
 
 @pytest.mark.regression
 @pytest.mark.smoke
-def test_new_page_elements(logged_app: Application):
+def test_new_page_elements(logged_app: Application, remove_test_projects):
+    # remove_test_projects frees a slot: at the 2-project limit the app redirects away
+    # from the "new project" page
     (logged_app.create_project_page.open().is_loaded())
 
 

@@ -44,7 +44,7 @@ class ProjectsPageSelenium:
         self._loc_search_inp = (By.CSS_SELECTOR, "#content-desktop input#search")
 
     def is_loaded(self) -> ProjectsPageSelenium:
-        self.element_actions.wait.for_visible(self._loc_comp_select)
+        self.element_actions.wait.for_visible(self._loc_search_inp)
         return self
 
     def is_login_ok_msg_visible(self) -> ProjectsPageSelenium:
@@ -65,7 +65,9 @@ class ProjectsPageSelenium:
         return self
 
     def open_company_projects(self, target_company: str) -> ProjectsPageSelenium:
-        self.element_actions.select_value(self._loc_comp_select, target_company)
+        # the company dropdown is shown only when the user belongs to more than one company
+        if self.element_actions.wait.find_now(self._loc_comp_select):
+            self.element_actions.select_value(self._loc_comp_select, target_company)
         self.is_project_list_loaded()
         return self
 

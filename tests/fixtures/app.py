@@ -11,6 +11,7 @@ from src.web.application import Application
 from tests.conftest import TEST_RESULT_DIR
 from tests.fixtures.config import Config
 from tests.fixtures.cookie_helper import CookieHelper, clear_browser_state
+from tests.fixtures.infrastructure_handler import DEFAULT_COMPANY
 
 STORAGE_STATE_PATH = Path("test-result/.auth/storage_state.json")
 FREE_PROJECT_STATE_PATH = Path("test-result/.auth/free_project_state.json")
@@ -106,7 +107,7 @@ def logged_page(browser_instance: Browser, configs: Config) -> Generator[Page, N
         app = Application(page)
         (app.login_page.open().is_loaded().login(configs.email, configs.password))
 
-        app.projects_page.is_loaded().open_company_projects("QA Club Lviv")
+        app.projects_page.is_loaded().open_company_projects(DEFAULT_COMPANY)
         save_storage_state(context, STORAGE_STATE_PATH)
         create_free_project_storage_state()
 
@@ -157,7 +158,7 @@ def free_project_page(browser_instance: Browser, configs) -> Generator[Page, Non
         app = Application(page)
         (app.login_page.open().is_loaded().login(configs.email, configs.password))
 
-        app.projects_page.is_loaded().open_company_projects("Free Projects")
+        app.projects_page.is_loaded().open_company_projects(DEFAULT_COMPANY)
         expect(app.projects_page.get_free_plan_label_locator()).to_be_visible()
 
         save_storage_state(context, FREE_PROJECT_STATE_PATH)

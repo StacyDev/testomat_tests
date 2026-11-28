@@ -56,7 +56,6 @@ def test_deleting_project(logged_app: Application, create_test_project):
         app.single_project_page.is_loaded()
         .open_project_settings()
         .trigger_and_confirm_project_delete()
-        .return_to_projects_list()
     )
 
     expect(app.projects_page.get_project_list_locator()).to_have_count(projects_num_before - 1)
