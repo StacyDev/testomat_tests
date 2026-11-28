@@ -19,7 +19,7 @@ on:
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     if: github.event_name =='pull_request'
     steps:
       - name: Checkout
@@ -43,7 +43,7 @@ jobs:
         run: uv run ruff format --check .
 
   smoke-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     if: >
       github.event_name =='pull_request' ||
       github.event_name =='schedule'||
@@ -94,7 +94,7 @@ jobs:
           retention-days: 14
 
   regression-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [ smoke-tests ]
     # waits for smoke; runs if smoke passed or was skipped (manual regression-only run)
     if: >
