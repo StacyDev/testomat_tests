@@ -193,7 +193,7 @@ def stop_tracing_preserving_failed_case_tracing(page: Page, request: pytest.Fixt
         trace_path.parent.mkdir(parents=True, exist_ok=True)
         page.context.tracing.stop(path=str(trace_path))
 
-        allure.attach.attach(
+        allure.attach.file(
             str(trace_path),
             name="trace",
             extension="zip",

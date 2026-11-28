@@ -1,7 +1,7 @@
 [project]
 name = "testomat-tests"
 version = "0.1.0"
-description = "Add your description here"
+description = "Test automation framework for testomat.io: web UI (Playwright, Selenium) and API tests"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [

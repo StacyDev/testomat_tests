@@ -13,23 +13,23 @@ class LoginPageSelenium:
 
         self._loc_sign_in_block: tuple[By | str, str] = (
             By.CSS_SELECTOR,
-            "#content-desktop form#new_user",
+            "form#new_user",
         )
         self._loc_email_inp: tuple[By | str, str] = (
             By.CSS_SELECTOR,
-            "#content-desktop #user_email",
+            "form#new_user #user_email",
         )
         self._loc_password_inp: tuple[By | str, str] = (
             By.CSS_SELECTOR,
-            "#content-desktop input#user_password",
+            "form#new_user input#user_password",
         )
         self._loc_submit_btn: tuple[By | str, str] = (
             By.CSS_SELECTOR,
-            "#content-desktop input[type='submit']",
+            "form#new_user input[type='submit']",
         )
         self._loc_invalid_creds_msg: tuple[By | str, str] = (
             By.XPATH,
-            "//*[@id='content-desktop']//p[contains(text(), 'Invalid Email or password.')]",
+            "//*[text()[contains(., 'Invalid Email or password.')]]",
         )
 
     def open(self, url: str) -> LoginPageSelenium:

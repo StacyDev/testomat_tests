@@ -1,15 +1,19 @@
 from __future__ import annotations
 
+import logging
+
 import allure
 from playwright.sync_api import Dialog, Locator, Page, expect
 
 from src.web.components.side_bar import SideBar
 from src.web.pages.projects_page import ProjectsPage
 
+logger = logging.getLogger(__name__)
+
 
 @allure.step
 def handle_dialog(dialog: Dialog):
-    print(f"Dialog message: {dialog.message}")
+    logger.info("Dialog message: %s", dialog.message)
     dialog.accept()
 
 

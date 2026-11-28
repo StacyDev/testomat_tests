@@ -10,7 +10,6 @@ class Project:
     title: str  # From attributes -> title
     tests_count: int  # From attributes -> tests-count
     status: str  # From attributes -> status
-    api_key: str  # From attributes -> api-key
 
 
 class ProjectStore:
@@ -22,7 +21,6 @@ class ProjectStore:
                 title=item["attributes"]["title"],
                 tests_count=item["attributes"]["tests-count"],
                 status=item["attributes"]["status"],
-                api_key=item["attributes"]["api-key"],
             )
             for item in raw_response.get("data", [])
         ]
