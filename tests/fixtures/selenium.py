@@ -46,15 +46,28 @@ def selenium_app(
     return SeleniumApplication(element_actions, driver_actions)
 
 
-@pytest.fixture(scope="function")
-def selenium_logged_app(
-    element_actions: ElementActions, driver_actions: DriverActions, configs: Config
-) -> SeleniumApplication:
-    selenium_app = SeleniumApplication(element_actions, driver_actions)
+@pytest.fixture(scope="module")
+def selenium_session(
+    driver: WebDriver, wait: Wait, configs: Config
+) -> Generator[SeleniumApplication, None, None]:
+    # log in once per module: testomat.io rate-limits sign-in requests
+    selenium_app = SeleniumApplication(
+        ElementActions(wait_wrapper=wait), DriverActions(driver, wait)
+    )
     (
         selenium_app.login_page.open(configs.base_sing_in_url)
         .is_loaded()
         .login(configs.email, configs.password)
     )
     (selenium_app.projects_page.is_loaded().is_login_ok_msg_visible())
-    return SeleniumApplication(element_actions, driver_actions)
+    yield selenium_app
+    driver.delete_all_cookies()
+
+
+@pytest.fixture(scope="function")
+def selenium_logged_app(
+    selenium_session: SeleniumApplication, driver: WebDriver, configs: Config
+) -> SeleniumApplication:
+    # fresh projects page for every test, reusing the logged-in session
+    driver.get(configs.base_url_app)
+    return selenium_session

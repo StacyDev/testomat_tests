@@ -5,6 +5,9 @@ from src.api.testomat_api_client import ApiClient
 from src.web.application import Application
 
 
+@pytest.mark.skip(
+    reason="Requires an enterprise plan company; the test account is on the free plan"
+)
 @pytest.mark.regression
 def test_opening_project(project_context: ApiClient, logged_app: Application) -> None:
     all_projects = project_context.get_projects()

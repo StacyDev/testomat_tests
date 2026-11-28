@@ -34,7 +34,10 @@ class ProjectsPageSelenium:
         )
         self._loc_proj_wrapper = (By.CSS_SELECTOR, "ul>li>a")
 
-        self._loc_no_proj_img = (By.CSS_SELECTOR, ".m-auto[src*='no-project']")
+        self._loc_no_proj_img = (
+            By.XPATH,
+            "//*[@id='content-desktop']//*[text()[contains(., 'Create your first project')]]",
+        )
         self._loc_proj_wrapper_grid = (By.CSS_SELECTOR, ".tab-content#grid")
 
         self._loc_create_proj_btn = (
