@@ -2,7 +2,7 @@ name: API Tests
 
 on:
   pull_request:
-    branches: [ main ]
+    branches: [ master ]
   schedule:
     - cron: '0 8 * * 1-5'
   workflow_dispatch:
@@ -19,8 +19,8 @@ on:
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
-    if: github.event_name =='pull-request'
+    runs-on: ubuntu-24.04
+    if: github.event_name =='pull_request'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -43,7 +43,7 @@ jobs:
         run: uv run ruff format --check .
 
   smoke-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     if: >
       github.event_name =='pull_request' ||
       github.event_name =='schedule'||
@@ -74,8 +74,8 @@ jobs:
           BASE_APP_URL: ${{secrets.BASE_APP_URL}}
           EMAIL: ${{secrets.EMAIL}}
           PASSWORD: ${{secrets.PASSWORD}}
-          TESTOMAT_TOKEN: ${{secrets.TESTOMAT_TOKEN}}
-        run: uv pytest -m smoke
+          TOKEN: ${{secrets.TOKEN}}
+        run: uv run pytest -m "api and smoke"
 
       - name: Upload HTML report
         if: always()
@@ -94,9 +94,11 @@ jobs:
           retention-days: 14
 
   regression-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    needs: [ smoke-tests ]
+    # waits for smoke; runs if smoke passed or was skipped (manual regression-only run)
     if: >
-      always() && (
+      !failure() && !cancelled() && (
       github.event_name =='pull_request' ||
       github.event_name =='schedule'||
       (github.event_name =='workflow_dispatch' &&
@@ -119,15 +121,15 @@ jobs:
       - name: Install Playwright Chromium
         run: uv run playwright install --with-deps chromium
 
-      - name: Run smoke tests
+      - name: Run regression tests
         env:
           CI: true
           BASE_URL: ${{secrets.BASE_URL}}
           BASE_APP_URL: ${{secrets.BASE_APP_URL}}
           EMAIL: ${{secrets.EMAIL}}
           PASSWORD: ${{secrets.PASSWORD}}
-          TESTOMAT_TOKEN: ${{secrets.TESTOMAT_TOKEN}}
-        run: uv pytest -m regression
+          TOKEN: ${{secrets.TOKEN}}
+        run: uv run pytest -m "api and regression"
 
       - name: Upload HTML report
         if: always()

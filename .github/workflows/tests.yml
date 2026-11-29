@@ -7,10 +7,8 @@ permissions:
   id-token: write
 
 on:
-  push:
-    branches: [ 'MF-*' ]
   pull_request:
-    branches: [ main ]
+    branches: [ master ]
   schedule:
     - cron: '0 8 * * 1-5'
   workflow_dispatch:
@@ -27,7 +25,7 @@ on:
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     if: github.event_name == 'push' || github.event_name =='pull_request'
     steps:
       - name: Checkout
@@ -45,7 +43,7 @@ jobs:
         run: uv run ruff format --check .
 
   smoke-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     if: >
       github.event_name =='pull_request' ||
       github.event_name =='schedule'||
@@ -88,11 +86,11 @@ jobs:
           retention-days: 14
 
   regression-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [ smoke-tests ]
-    # sequential gate: runs only if smoke-tests succeeded AND the trigger matches
+    # sequential gate: runs if smoke passed or was skipped (manual regression-only run) AND the trigger matches
     if: >
-      success() && (
+      !failure() && !cancelled() && (
         github.event_name == 'pull_request' ||
         github.event_name == 'push' ||
         github.event_name == 'schedule' ||
@@ -135,7 +133,7 @@ jobs:
           retention-days: 14
 
   publish-report:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [ smoke-tests, regression-tests ]
     # ensures publishing happens even if regression was skipped or smoke failed
     if: always() && !cancelled()
