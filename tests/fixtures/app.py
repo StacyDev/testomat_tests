@@ -1,5 +1,6 @@
 import json
 import os
+import zipfile
 from pathlib import Path
 from typing import Generator
 
@@ -193,6 +194,7 @@ def stop_tracing_preserving_failed_case_tracing(page: Page, request: pytest.Fixt
         trace_path = TRACES_DIR / f"{request.node.name}.zip"
         trace_path.parent.mkdir(parents=True, exist_ok=True)
         page.context.tracing.stop(path=str(trace_path))
+        scrub_secrets_in_trace(trace_path, request.getfixturevalue("configs"))
 
         allure.attach.file(
             str(trace_path),
@@ -203,3 +205,21 @@ def stop_tracing_preserving_failed_case_tracing(page: Page, request: pytest.Fixt
 
     else:
         page.context.tracing.stop()
+
+
+def scrub_secrets_in_trace(trace_path: Path, configs: Config) -> None:
+    # traces record typed text (e.g. the password) and are published with the Allure report
+    secrets = [s.encode() for s in (configs.password, configs.token) if s]
+    if not secrets:
+        return
+    tmp_path = trace_path.with_suffix(".tmp")
+    with (
+        zipfile.ZipFile(trace_path) as src,
+        zipfile.ZipFile(tmp_path, "w", zipfile.ZIP_DEFLATED) as dst,
+    ):
+        for item in src.infolist():
+            data = src.read(item)
+            for secret in secrets:
+                data = data.replace(secret, b"***")
+            dst.writestr(item, data)
+    tmp_path.replace(trace_path)
