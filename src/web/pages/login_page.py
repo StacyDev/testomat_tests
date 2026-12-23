@@ -36,14 +36,15 @@ class LoginPage:
         expect(self._loc_sign_in_block).to_be_visible()
         return self
 
-    @allure.step
     def login(self, email: str, password: str) -> LoginPage:
-        # if the server answers "Rate Limit Reached", wait once and retry
-        self._submit(email, password)
-        if self._is_rate_limited():
-            logger.warning("Sign-in rate limited, retrying in %s s", RATE_LIMIT_WAIT_SEC)
-            self.page.wait_for_timeout(RATE_LIMIT_WAIT_SEC * 1000)  # the block is time-based
-            self.open().is_loaded()._submit(email, password)
+        # not @allure.step: the decorator records all arguments (incl. password) in the report
+        with allure.step("Log in"):
+            # if the server answers "Rate Limit Reached", wait once and retry
+            self._submit(email, password)
+            if self._is_rate_limited():
+                logger.warning("Sign-in rate limited, retrying in %s s", RATE_LIMIT_WAIT_SEC)
+                self.page.wait_for_timeout(RATE_LIMIT_WAIT_SEC * 1000)  # the block is time-based
+                self.open().is_loaded()._submit(email, password)
         return self
 
     def _submit(self, email: str, password: str) -> None:
